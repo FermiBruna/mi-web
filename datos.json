@@ -1010,6 +1010,12 @@
       "categoria": "nocturnes",
       "descripcion": "Conjunció d´estels al cel la matinada del 27 de novembre",
       "fecha": "27 novembre 2026"
+    },
+    {
+      "archivo": "/img/roseta-esta.jpg",
+      "categoria": "astro",
+      "descripcion": "NGC2244 - Nebulosa de La Roseta - València",
+      "fecha": "26 i 28 de novembre 2026"
     }
   ]
 }
