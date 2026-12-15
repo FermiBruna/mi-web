@@ -1054,10 +1054,11 @@
       "fecha": "8 i 9 de desembre de 2026"
     },
     {
-      "miniatura": "/img/geminides-esta.jpg",
+      "miniatura": "",
       "categoria": "paisatge",
       "descripcion": "Les Geminides - Torre Coloma - Orpesa",
-      "fecha": "13 desembre 2026"
+      "fecha": "13 desembre 2026",
+      "archivo": "/img/geminides-esta.jpg"
     }
   ]
 }
