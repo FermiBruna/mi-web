@@ -46,8 +46,7 @@ var css=`
 #inicio .ndl-sal{white-space:pre-line;font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(2.6rem,7vw,5.2rem)!important;line-height:1.05;margin:.15em 0 .45em!important;color:transparent!important;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,#c9932e,#fff3c4,#e0aa3e,#fff3c4,#c9932e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ndlBri 4s linear infinite;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
 @keyframes ndlBri{to{background-position:-200% 0}}
 .ndl-mus{position:fixed;right:18px;bottom:18px;z-index:9998;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(10,12,20,.7);color:#f3d9a4;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.ndl-mus:hover{background:rgba(30,34,50,.85)}
-@media (prefers-reduced-motion:reduce){.ndl *,#inicio .ndl-sal{animation:none!important}}`;
+.ndl-mus:hover{background:rgba(30,34,50,.85)}`;
 
 /* Música des de l'inici: s'intenta en carregar; si el navegador no ho permet, comença al primer toc o clic */
 var TXT={ca:['Silenciar la música','Activar la música'],es:['Silenciar la música','Activar la música'],en:['Mute music','Play music']};
@@ -87,8 +86,6 @@ var ST=[[65.65, 52.09, 1.6], [26.48, 59.42, 1.6], [19.26, 93.56, 1.48], [19.84, 
 ST.forEach(function(t,i){var e=document.createElement('span');e.className='esp';e.style.left=t[0]+'%';e.style.top=t[1]+'%';
  e.style.setProperty('--c',TINT[i%5]);e.style.setProperty('--k',t[2]);e.style.setProperty('--d',(1.2+Math.random()*1.8).toFixed(1)+'s');e.style.setProperty('--dl',(-Math.random()*3).toFixed(1)+'s');
  e.innerHTML='<i><s style="rotate:0deg"></s><s style="rotate:90deg"></s><s style="rotate:180deg"></s><s style="rotate:270deg"></s></i><b></b>';m.appendChild(e)});
-var quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(quiet) return;
 var ESP=[].slice.call(m.querySelectorAll('.esp'));
 ESP.forEach(function(e){var i=e.querySelector('i'),dir=Math.random()<.5?1:-1;i.animate([{transform:'rotate(0deg)'},{transform:'rotate('+360*dir+'deg)'}],{duration:4000+Math.random()*7000,iterations:Infinity})});
 m.querySelectorAll('.esp s').forEach(function(a){var kf=[];for(var j=0;j<10;j++){var on=Math.random();kf.push({transform:'scaleX('+(0.15+Math.random()*1.5).toFixed(2)+')',opacity:(on<0.25?0.05:0.3+Math.random()*0.7).toFixed(2)})}kf.push(kf[0]);
