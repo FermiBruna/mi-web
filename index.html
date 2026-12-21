@@ -863,6 +863,11 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
     updateAudioButtonState(audioPlaying); showAudioOverlay(5000);
   }
   if(audioPlayPause) audioPlayPause.addEventListener('click', togglePlayPause);
+  // Sincronitza l'estat amb el so real i deixa-ho accessible a nadal.js (botó flotant i inici automàtic)
+  audio.addEventListener('play',()=>{ audioPlaying=true; updateAudioButtonState(true); document.dispatchEvent(new CustomEvent('musica',{detail:true})); });
+  audio.addEventListener('pause',()=>{ audioPlaying=false; updateAudioButtonState(false); document.dispatchEvent(new CustomEvent('musica',{detail:false})); });
+  window.musicaToggle = togglePlayPause;
+  window.musicaInici = function(){ startMusicIfAllowed(); };
   if(audioPlayPauseMobile) audioPlayPauseMobile.addEventListener('click', togglePlayPause);
 
   const handleDesktopAudioClose = ()=>{
@@ -1082,6 +1087,7 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
   }).catch(function(){});
 })();
 </script>
+<script src="nadal.js?v=1" defer></script>
 </body>
 </html>
 
