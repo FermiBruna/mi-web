@@ -7,10 +7,10 @@ var hero=document.getElementById('inicio'); if(!hero) return;
 
 /* Música de Nadal i crèdits */
 var audio=document.getElementById('audioGaleria');
-if(audio){var src=audio.querySelector('source'); if(src){src.src='nadal-noche-de-paz.mp3?v=1'; audio.load();}}
-var CRED={ca:'Crèdits de la cançó: <em>Noche de paz</em> (Franz X. Gruber), versió per a piano.',
- es:'Créditos de la canción: <em>Noche de paz</em> (Franz X. Gruber), versión para piano.',
- en:'Song credits: <em>Silent Night</em> (Franz X. Gruber), piano version.'};
+if(audio){var src=audio.querySelector('source'); if(src){src.src='nadal-somewhere-over-the-rainbow.mp3?v=1'; audio.load();}}
+var CRED={ca:'Crèdits de la cançó: <em>Somewhere over the rainbow</em> - Antoine Boyer &amp; Rita Payés.',
+ es:'Créditos de la canción: <em>Somewhere over the rainbow</em> - Antoine Boyer &amp; Rita Payés.',
+ en:'Song credits: <em>Somewhere over the rainbow</em> - Antoine Boyer &amp; Rita Payés.'};
 var credP=[].slice.call(document.querySelectorAll('footer p')).filter(function(p){return /Autumn Leaves/.test(p.innerHTML)})[0];
 var SAL={ca:'Bon Nadal\ni Bon 2027',es:'Feliz Navidad\ny feliz 2027',en:'Merry Christmas\nand happy 2027'};
 
