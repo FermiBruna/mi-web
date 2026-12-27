@@ -118,6 +118,7 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
         <li class="nav-albums" hidden><a href="#" class="obre-albums"><span data-i18n="nav_albums">Àlbums</span> <span class="etiqueta-nou" data-i18n="albums_nou">nou</span></a></li>
         <li><a href="#sobre-mi" data-i18n="nav_sobre">Sobre mi</a></li>
         <li><a href="#mirades" data-i18n="nav_mirades">Mirades amigues</a></li>
+        <li><a href="/astro/#ca" data-i18n="nav_astro">Nit astro</a></li>
         <li><a href="#noticies" data-i18n="nav_noticies">Notícies</a></li>
         <li><a href="#contacto" data-i18n="nav_contacto">Contacte</a></li>
       </ul>
@@ -135,7 +136,8 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
       <li class="nav-albums" hidden><a href="#" class="obre-albums"><span data-i18n="nav_albums">Àlbums</span> <span class="etiqueta-nou" data-i18n="albums_nou">nou</span></a></li>
       <li><a href="#sobre-mi" data-i18n="nav_sobre">Sobre mi</a></li>
       <li><a href="#mirades" data-i18n="nav_mirades">Mirades amigues</a></li>
-      <li><a href="#noticies" data-i18n="nav_noticies">Notícies</a></li>
+      <li><a href="/astro/#ca" data-i18n="nav_astro">Nit astro</a></li>
+        <li><a href="#noticies" data-i18n="nav_noticies">Notícies</a></li>
       <li><a href="#contacto" data-i18n="nav_contacto">Contacte</a></li>
     </ul>
     <div class="lang-switcher lang-switcher-mobile" id="langSwitcherMobile">
@@ -147,6 +149,8 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
 </nav>
 
 <section id="inicio" class="hero"><div class="hero-content"><p class="procedencia" data-i18n="hero_procedencia">Des de València</p><h1 data-i18n="hero_title">Fotografia per als sentits</h1><p data-i18n="hero_subtitle">Benvingut al món visual de Fermí Bruna - fotografia</p><a href="#galeria" class="btn" data-i18n="hero_btn">Galeria</a></div></section>
+
+<div id="franja-astro"></div>
 
 <section id="galeria" class="container">
   <p class="section-eyebrow" data-i18n="gal_eyebrow">Galeria</p>
@@ -272,7 +276,7 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
 
   const texts={
     ca: { meta_title:'Portfolio de Fotografia – Fermí Bruna',meta_desc:'Fermí Bruna, aficionat a la fotografia, des de València: astrofotografia, paisatge, natura, eclipsis i ICM.',
-      nav_inicio:'Inici',nav_galeria:'Galeria',nav_albums:'Àlbums',albums_nou:'nou',albums_titol:"Àlbums d'esdeveniments",nav_sobre:'Sobre mi',nav_mirades:'Mirades amigues',nav_noticies:'Notícies',nav_contacto:'Contacte', show_all:'Veure totes',
+      nav_inicio:'Inici',nav_galeria:'Galeria',nav_albums:'Àlbums',albums_nou:'nou',albums_titol:"Àlbums d'esdeveniments",nav_sobre:'Sobre mi',nav_mirades:'Mirades amigues',nav_astro:'Nit astro',nav_noticies:'Notícies',nav_contacto:'Contacte', show_all:'Veure totes',
       hero_procedencia:'Des de València',hero_title:'Fotografia per als sentits',hero_subtitle:'Benvingut al món visual de Fermí Bruna - fotografia',hero_btn:'Galeria',
       gal_eyebrow:'Galeria',gal_title:'Una passejada visual',gal_subtitle:'Un mosaic inicial amb una selecció de fotografies. Pots punxar qualsevol imatge per veure-la en gran.',
       filter_astro:'Astrofotografia',filter_nocturnes:'Nocturnes',filter_land:'Paisatge',filter_macro:'Natura',filter_moments:'Moments',filter_eclipsis:'Eclipsis',filter_icm:'ICM - intentional camera movement',
@@ -286,7 +290,7 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
       contact_title:'Contacte',contact_subtitle:'Deixa\'m un missatge',form_name_label:'Nom',form_name_ph:'Deixa el teu nom',form_email_label:'Correu electrònic',form_email_ph:'exemple@correu.com',form_msg_label:'Missatge',form_msg_ph:'Escriu el teu missatge...',form_submit:'Enviar missatge',visits_label:'Visites',like_btn:'M\'agrada',qr_text:'Comparteix aquesta web: escaneja el codi amb la càmera del mòbil.'
     },
     es: { meta_title:'Portafolio de Fotografía – Fermí Bruna',meta_desc:'Fermí Bruna, aficionado a la fotografía, desde València: astrofotografía, paisaje, naturaleza, eclipses e ICM.',
-      nav_inicio:'Inicio',nav_galeria:'Galería',nav_albums:'Álbumes',albums_nou:'nuevo',albums_titol:'Álbumes de eventos',nav_sobre:'Sobre mí',nav_mirades:'Miradas amigas',nav_noticies:'Noticias',nav_contacto:'Contacto', show_all:'Ver todas',
+      nav_inicio:'Inicio',nav_galeria:'Galería',nav_albums:'Álbumes',albums_nou:'nuevo',albums_titol:'Álbumes de eventos',nav_sobre:'Sobre mí',nav_mirades:'Miradas amigas',nav_astro:'Noche astro',nav_noticies:'Noticias',nav_contacto:'Contacto', show_all:'Ver todas',
       hero_procedencia:'Desde València',hero_title:'Fotografía para los sentidos',hero_subtitle:'Bienvenido al mundo visual de Fermí Bruna - fotografía',hero_btn:'Galería',
       gal_eyebrow:'Galería',gal_title:'Un paseo visual',gal_subtitle:'Un mosaico inicial con una selección de fotografías. Puedes pulsar cualquier imagen para verla en grande.',
       filter_astro:'Astrofotografía',filter_nocturnes:'Nocturnas',filter_land:'Paisaje',filter_macro:'Naturaleza',filter_moments:'Momentos',filter_eclipsis:'Eclipses',filter_icm:'ICM - intentional camera movement',
@@ -300,7 +304,7 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
       contact_title:'Contacto',contact_subtitle:'Déjame un mensaje',form_name_label:'Nombre',form_name_ph:'Deja tu nombre',form_email_label:'Correo electrónico',form_email_ph:'ejemplo@correo.com',form_msg_label:'Mensaje',form_msg_ph:'Escribe tu mensaje...',form_submit:'Enviar mensaje',visits_label:'Visites',like_btn:'Me gusta',qr_text:'Comparte esta web: escanea el código con la cámara del móvil.'
     },
     en: { meta_title:'Photography Portfolio – Fermí Bruna',meta_desc:'Fermí Bruna, amateur photographer from València: astrophotography, landscape, nature, eclipses and ICM.',
-      nav_inicio:'Home',nav_galeria:'Gallery',nav_albums:'Albums',albums_nou:'new',albums_titol:'Event albums',nav_sobre:'About me',nav_mirades:'Fellow looks',nav_noticies:'News',nav_contacto:'Contact', show_all:'View all',
+      nav_inicio:'Home',nav_galeria:'Gallery',nav_albums:'Albums',albums_nou:'new',albums_titol:'Event albums',nav_sobre:'About me',nav_mirades:'Fellow looks',nav_astro:'Astro night',nav_noticies:'News',nav_contacto:'Contact', show_all:'View all',
       hero_procedencia:'From València',hero_title:'Photography for the senses',hero_subtitle:'Welcome to the visual world of Fermí Bruna - photography',hero_btn:'Gallery',
       gal_eyebrow:'Gallery',gal_title:'A visual stroll',gal_subtitle:'An initial mosaic with a selection of photographs. You can click any image to view it larger.',
       filter_astro:'Astrophotography',filter_nocturnes:'Night',filter_land:'Landscape',filter_macro:'Nature',filter_moments:'Moments',filter_eclipsis:'Eclipses',filter_icm:'ICM - intentional camera movement',
@@ -1087,6 +1091,7 @@ footer{background:#2a2a2a;color:rgba(255,255,255,.6);text-align:center;padding:2
   }).catch(function(){});
 })();
 </script>
+<script src="/astro/franja.js?v=1" defer></script>
 <script src="nadal.js?v=3" defer></script>
 </body>
 </html>
