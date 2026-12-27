@@ -3,7 +3,7 @@
 <title>Noche astro</title>
 <meta name="claude:search" content="Previsión nocturna para astrofotografía, de 18:00 a 7:00, para València o para el lugar que elija quien la abre. Compara las nubes según varias fuentes, dibuja la altura de la Luna y las horas de oscuridad, y al mover un control muestra temperatura, viento, rocío y turbulencia de cada hora. En catalán, castellano e inglés, con aspecto nocturno en verde petróleo y rojo. También: tiempo astronómico.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Noche astro"><link rel="apple-touch-icon" href="/astro/icona.png"><link rel="icon" href="/astro/icona.png"><link rel="manifest" href="/astro/app.webmanifest"><meta name="theme-color" content="#06232b">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -80,7 +80,7 @@ const SEE=[_,'<0,5″','0,5–0,75″','0,75–1″','1–1,25″','1,25–1,5�
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(15000)});if(!r.ok)throw Error(r.status);return r.json()};
 async function load(p){const V='cloud_cover,temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation';
  const rs=await Promise.allSettled([...MODELS.map(m=>get(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=${V}&models=${m}&timezone=${encodeURIComponent(p.tz)}&past_days=1&forecast_days=4`)),
- get(`https://www.7timer.info/bin/astro.php?lon=${p.lon}&lat=${p.lat}&ac=0&unit=metric&output=json&tzshift=0`)]);
+ get(`/api/turbulencia?lat=${p.lat}&lon=${p.lon}`)]);
  const m=[];rs.slice(0,4).forEach((r,i)=>{if(r.status==='fulfilled'&&r.value.hourly)m.push([i,r.value.hourly])});
  if(!m.length)throw Error('sin datos');
  const s=rs[4].status==='fulfilled'?rs[4].value:null;return{at:Date.now(),m,s}}
@@ -130,7 +130,7 @@ function pick(){const i=sel,f=(v,u)=>v==null?'–':Math.round(v)+u,q=D.temp[i]!=
  document.querySelectorAll('.src').forEach((e,r)=>{const v=D.src[r][1][i];e.querySelectorAll('span')[1].textContent=v==null?X.nd:Math.round(v)+' %';e.querySelectorAll('i').forEach((c,j)=>c.classList.toggle('on',j===i))})}
 function show(d){day=d;D=live?build(d):SNAP;S=null;try{S=sky(D.day)}catch(e){console.error(e)}
  $('nights').hidden=!live;const t=tonight();$('nights').innerHTML=[0,1,2].map(k=>`<button data-d="${addDay(t,k)}" aria-pressed="${addDay(t,k)===d}">${X.n[k]}</button>`).join('');render()}
-const stat=()=>{const t=live&&iso(new Date(live.at));$('stat').textContent=live?X.stat(t.slice(8,10)+'/'+t.slice(5,7),t.slice(11)):X.snap};
+const stat=()=>{const t=live&&iso(new Date(live.at));$('stat').textContent=live?X.stat(t.slice(8,10)+'/'+t.slice(5,7),t.slice(11)).replace(live.s?.dataseries?'':/ (i|y|and) 7Timer/,''):X.snap};
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 function words(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=X[e.dataset.t]);
  for(const k of['geo','town','home','go','priv'])$(k).textContent=X[k];$('q').placeholder=X.q;$('q').setAttribute('aria-label',X.q);$('sky').setAttribute('aria-label',X.aria);$('ref').textContent=X.up;$('home').hidden=P===VLC;

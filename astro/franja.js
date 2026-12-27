@@ -18,7 +18,7 @@ const sun=t=>{const r=Math.PI/180,n=t/864e5-10957.5,g=(357.528+.9856003*n)*r,q=2
 const get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject());
 (async()=>{const now=iso(Date.now()),add=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*864e5).toISOString().slice(0,10),day=add(now.slice(0,10),+now.slice(11,13)<7?-1:0);
  const sl=H.map((x,i)=>`${i<6?day:add(day,1)}T${String(x).padStart(2,'0')}:00`);
- const rs=await Promise.allSettled([...['ecmwf_ifs025','icon_seamless','meteofrance_seamless','gfs_seamless'].map(m=>get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=cloud_cover&models=${m}&timezone=Europe%2FMadrid&past_days=1&forecast_days=3`)),get(`https://www.7timer.info/bin/astro.php?lon=${LON}&lat=${LAT}&ac=0&unit=metric&output=json&tzshift=0`)]);
+ const rs=await Promise.allSettled([...['ecmwf_ifs025','icon_seamless','meteofrance_seamless','gfs_seamless'].map(m=>get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=cloud_cover&models=${m}&timezone=Europe%2FMadrid&past_days=1&forecast_days=3`)),get(`/api/turbulencia?lat=${LAT}&lon=${LON}`)]);
  const C=[];rs.forEach((r,k)=>{if(r.status!=='fulfilled')return;const v=r.value;
   if(k<4){if(v.hourly)C.push(sl.map(t=>v.hourly.cloud_cover[v.hourly.time.indexOf(t)]??null))}
   else if(v.dataseries){const z=String(v.init),b=Date.UTC(+z.slice(0,4),z.slice(4,6)-1,+z.slice(6,8),+z.slice(8,10));C.push(sl.map(t=>{const x=v.dataseries.find(q=>Math.abs(b+q.timepoint*36e5-utc(t))<=54e5);return x?[,3,13,25,38,50,63,75,88,97][x.cloudcover]??null:null}))}});
