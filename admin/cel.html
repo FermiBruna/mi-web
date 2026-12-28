@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Com està el cel?</title><meta name="apple-mobile-web-app-title" content="Cel"><link rel="apple-touch-icon" href="/astro/icona.png"><link rel="icon" href="/astro/icona.png"><meta name="theme-color" content="#06232b">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#06232b;color:#eef5f3;font:17px/1.5 Figtree,system-ui,sans-serif}main{max-width:520px;margin:auto;padding:24px 18px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}h2{font-size:20px;margin:28px 0 10px}p{margin:0 0 10px;color:#a9c2c1}
+.b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:700 17px Figtree,system-ui,sans-serif;min-height:64px;border:0;border-radius:12px;background:#0d333d;color:#eef5f3}
+button[aria-pressed=true]{background:#ff6a5c;color:#22090a}button:disabled{opacity:.4}#entrar{width:100%;background:#ff6a5c;color:#22090a}
+:focus-visible{outline:3px solid #eef5f3;outline-offset:2px}#msg{margin-top:20px;font-weight:700;color:#eef5f3}a{color:#eef5f3}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Com està el cel?</h1><p id="nit"></p>
+<div id="porta" hidden><p>Entra una vegada amb GitHub i este mòbil et recordarà sis mesos.</p><button id="entrar">Entrar amb GitHub</button></div>
+<div id="vot" hidden>
+<h2>Fins a mitjanit</h2><div class="b" data-p="0"></div>
+<h2>De matinada</h2><div class="b" data-p="1"></div><p id="tard" style="margin-top:8px" hidden>S’obri a la 1:00.</p></div>
+<p id="msg" role="status"></p><p style="margin-top:28px"><a href="/astro/">Veure Nit astro</a></p>
+</main><script>{
+const $=i=>document.getElementById(i),AUTH='https://mi-web-16p.pages.dev';let clau=null,E=null;
+try{clau=localStorage.getItem('encertsSessio')}catch{}
+const api=async(cos)=>{const r=await fetch('/api/encerts'+(cos?'':'?meu=1'),{method:cos?'POST':'GET',headers:{'content-type':'application/json',...(clau?{'x-session':clau}:{})},body:cos?JSON.stringify(cos):undefined});
+ const d=await r.json().catch(()=>({}));if(r.status===401){clau=null;pinta()}if(!r.ok)throw Error(d.error||'No s’ha pogut guardar.');return d};
+const T=['Ras','A mitges','Tapat'];
+function pinta(){$('porta').hidden=!!clau;$('vot').hidden=!clau||!E;if(!clau||!E)return;
+ const a=new Date(E.dia+'T12:00Z'),b=new Date(+a+864e5),f=(d,o)=>d.toLocaleDateString('ca-ES',{timeZone:'UTC',...o});
+ $('nit').textContent=`Nit del ${f(a,{day:'numeric'})} al ${f(b,{day:'numeric',month:'long'})}, a València`;$('tard').hidden=E.segona;
+ document.querySelectorAll('.b').forEach(e=>{const p=+e.dataset.p;e.innerHTML=T.map((t,i)=>`<button data-i="${i}" aria-pressed="${E.v[p]===i}" ${p&&!E.segona?'disabled':''}>${t}</button>`).join('')})}
+document.querySelectorAll('.b').forEach(e=>e.addEventListener('click',async x=>{const b=x.target.closest('button');if(!b)return;const p=+e.dataset.p,i=+b.dataset.i,v=[...E.v];v[p]=v[p]===i?null:i;$('msg').textContent='Guardant…';
+ try{E=await api({dia:E.dia,v});$('msg').textContent='Guardat'}catch(r){$('msg').textContent=r.message}pinta()}));
+const obri=async()=>{if(!clau)return pinta();try{E=await api();$('msg').textContent=''}catch(e){$('msg').textContent=e.message}pinta()};
+$('entrar').addEventListener('click',()=>{$('msg').textContent='';const w=window.open(AUTH+'/api/auth?provider=github&scope=read:user','github','width=600,height=720');
+ if(!w){$('msg').textContent='El navegador ha bloquejat la finestra de GitHub. Permet-la i torna-ho a provar.';return}
+ const rep=async e=>{if(e.origin!==AUTH||typeof e.data!=='string')return;if(e.data==='authorizing:github'){e.source.postMessage('authorizing:github',e.origin);return}
+  const m=e.data.match(/^authorization:github:(success|error):(.*)$/);if(!m)return;removeEventListener('message',rep);let d={};try{d=JSON.parse(m[2])}catch{}
+  if(!d.token){$('msg').textContent=d.message||'No s’ha pogut entrar.';return}
+  try{clau=(await api({token:d.token})).session;try{localStorage.setItem('encertsSessio',clau)}catch{}obri()}catch(r){$('msg').textContent=r.message}};
+ addEventListener('message',rep)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)obri()});obri();
+}</script></body></html>
