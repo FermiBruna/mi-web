@@ -2,9 +2,9 @@
    Mismo criterio que /astro: hora aprovechable = noche cerrada y mediana de nubes <= 30 %. */
 (()=>{const box=document.getElementById('franja-astro');if(!box)return;
 const LAT=39.47,LON=-0.38,H=[18,19,20,21,22,23,0,1,2,3,4,5,6,7];
-const T={ca:['Quin cel fa aquesta nit?','Veure la previsió','nit aprofitable','només una finestra','millor no muntar',m=>`núvols ${m} % o més`,n=>`${n} h amb pocs núvols`],
-es:['¿Qué cielo hace esta noche?','Ver la previsión','noche aprovechable','solo un hueco','mejor no montar',m=>`nubes ${m} % o más`,n=>`${n} h con pocas nubes`],
-en:['What’s the sky like tonight?','See the forecast','a usable night','only a short gap','better not set up',m=>`cloud ${m}% or more`,n=>`${n} h with little cloud`]};
+const T={ca:['Quin cel fa aquesta nit?','Veure la previsió','nit aprofitable','només una finestra','millor no muntar',m=>`cel tapat al ${m} % o més`,n=>`${n} h amb pocs núvols`],
+es:['¿Qué cielo hace esta noche?','Ver la previsión','noche aprovechable','solo un hueco','mejor no montar',m=>`cielo tapado al ${m} % o más`,n=>`${n} h con pocas nubes`],
+en:['What’s the sky like tonight?','See the forecast','a usable night','only a short gap','better not set up',m=>`sky at least ${m}% covered`,n=>`${n} h with little cloud`]};
 let R=null;const lang=()=>{const l=(document.documentElement.lang||'ca').slice(0,2).toLowerCase();return T[l]?l:'ca'};
 const css=document.createElement('style');css.textContent='#franja-astro{background:#06232b;color:#eef5f3;padding:28px 20px;text-align:center}#franja-astro h2{color:#eef5f3;font-size:clamp(24px,6vw,34px);line-height:1.15;margin:0 0 6px}#franja-astro p{color:#cfdcda;font-size:17px;margin:0 0 16px}#franja-astro p:empty{display:none}#franja-astro a{display:inline-block;background:#ff6a5c;color:#22090a;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px}#franja-astro a:focus-visible{outline:3px solid #eef5f3;outline-offset:3px}';document.head.append(css);
 const h=document.createElement('h2'),p=document.createElement('p'),a=document.createElement('a');a.href='/astro/';box.replaceChildren(h,p,a);
