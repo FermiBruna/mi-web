@@ -8,7 +8,7 @@ en:['What’s the sky like tonight?','See the forecast','a usable night','only a
 let R=null;const lang=()=>{const l=(document.documentElement.lang||'ca').slice(0,2).toLowerCase();return T[l]?l:'ca'};
 const css=document.createElement('style');css.textContent='#franja-astro{background:#06232b;color:#eef5f3;padding:28px 20px;text-align:center}#franja-astro h2{color:#eef5f3;font-size:clamp(24px,6vw,34px);line-height:1.15;margin:0 0 6px}#franja-astro p{color:#cfdcda;font-size:17px;margin:0 0 16px}#franja-astro p b{display:inline-block;padding:2px 10px;border-radius:8px;font-weight:700}#franja-astro .n1{background:#2e9e5b;color:#04150b}#franja-astro .n2{background:#ffd23f;color:#1f1700}#franja-astro .n3{background:#c4262e;color:#fff}#franja-astro p:empty{display:none}#franja-astro a{display:inline-block;background:#ff6a5c;color:#22090a;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px}#franja-astro a:focus-visible{outline:3px solid #eef5f3;outline-offset:3px}';document.head.append(css);
 const h=document.createElement('h2'),p=document.createElement('p'),a=document.createElement('a');a.href='/astro/';box.replaceChildren(h,p,a);
-const draw=()=>{const t=T[lang()];h.textContent=t[0];a.textContent=t[1];a.href='/astro/#'+lang();document.querySelectorAll('a[data-i18n="nav_astro"]').forEach(x=>x.href=a.href);p.textContent='';if(R){const k=R.n>=4?1:R.n?2:3,b=document.createElement('b');b.className='n'+k;b.textContent=t[k+1];p.append('València: ',b,' · '+(R.n?t[6](R.n):t[5](R.min)))}};
+const draw=()=>{const t=T[lang()];h.textContent=t[0];a.textContent=t[1];a.href='/astro/#'+lang();document.querySelectorAll('a[data-i18n="nav_astro"]').forEach(x=>x.href=a.href);p.textContent='';if(R){const k=R.n>=4?1:R.n?2:3,b=document.createElement('b');b.className='n'+k;b.textContent=t[k+1];p.append('València: ',b,' · '+(R.n?t[6](R.n.toLocaleString(lang())):t[5](R.min)))}};
 draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 const med=v=>{v=v.filter(x=>x!=null).sort((x,y)=>x-y);const m=v.length>>1;return v.length?v.length%2?v[m]:(v[m-1]+v[m])/2:null};
 const iso=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(t).replace(' ','T');
@@ -22,6 +22,6 @@ const get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject());
  const C=[];rs.forEach((r,k)=>{if(r.status!=='fulfilled')return;const v=r.value;
   if(k<4){if(v.hourly)C.push(sl.map(t=>v.hourly.cloud_cover[v.hourly.time.indexOf(t)]??null))}
   else if(v.dataseries){const z=String(v.init),b=Date.UTC(+z.slice(0,4),z.slice(4,6)-1,+z.slice(6,8),+z.slice(8,10));C.push(sl.map(t=>{const x=v.dataseries.find(q=>Math.abs(b+q.timepoint*36e5-utc(t))<=54e5);return x?[,3,13,25,38,50,63,75,88,97][x.cloudcover]??null:null}))}});
- const m=sl.map((t,i)=>sun(utc(t))<=-18?med(C.map(c=>c[i])):null).filter(x=>x!=null);if(!m.length)return;
- R={n:m.filter(x=>x<=30).length,min:Math.round(Math.min(...m))};draw()})().catch(()=>{});
+ const h1=sl.map((t,i)=>med(C.map(c=>c[i]))),m=[...Array(27)].map((_,i)=>{const x=h1[i>>1],y=h1[(i+1)>>1];return sun(utc(sl[0])+i*18e5)<=-18?(x==null?y:y==null?x:(x+y)/2):null}).filter(x=>x!=null);if(!m.length)return;
+ R={n:m.filter(x=>x<=30).length/2,min:Math.round(Math.min(...m))};draw()})().catch(()=>{});
 })();
