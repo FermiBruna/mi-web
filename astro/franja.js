@@ -2,7 +2,7 @@
    Mismo criterio que /astro: hora aprovechable = noche cerrada y mediana de nubes <= 30 %. */
 (()=>{const box=document.getElementById('franja-astro');if(!box)return;
 const LAT=39.47,LON=-0.38,H=[18,19,20,21,22,23,0,1,2,3,4,5,6,7];
-const T={ca:['Quin cel fa aquesta nit?','Veure la previsió','nit aprofitable','només una finestra','no aprofitable',m=>`cel cobert al ${m} % o més`,n=>`${n} h amb pocs núvols`],
+const T={ca:['Quin cel fa aquesta nit?','Veure la previsió','nit profitosa','només una finestra','nit no profitosa',m=>`cel cobert al ${m} % o més`,n=>`${n} h amb pocs núvols`],
 es:['¿Qué cielo hace esta noche?','Ver la previsión','noche aprovechable','solo un hueco','no aprovechable',m=>`cielo cubierto al ${m} % o más`,n=>`${n} h con pocas nubes`],
 en:['What’s the sky like tonight?','See the forecast','a usable night','only a short gap','not usable',m=>`sky at least ${m}% covered`,n=>`${n} h with little cloud`]};
 let R=null;const lang=()=>{const l=(document.documentElement.lang||'ca').slice(0,2).toLowerCase();return T[l]?l:'ca'};
