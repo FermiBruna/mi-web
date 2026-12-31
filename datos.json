@@ -1100,6 +1100,12 @@
       "categoria": "paisatge",
       "descripcion": "Torre Coloma - Orpesa",
       "fecha": "13 desembre 2026"
+    },
+    {
+      "archivo": "/img/torresillunamontserrat-esta.jpg",
+      "categoria": "paisatge",
+      "descripcion": "Torres i Lluna eixent - Montserrat",
+      "fecha": "23 desembre 2026"
     }
   ]
 }
