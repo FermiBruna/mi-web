@@ -125,7 +125,7 @@ function render(){const a=S,med1=H.map((_,i)=>med(D.src.map(r=>r[1][i])));D.med=
  const avg=v=>{v=v.filter(x=>x!=null);return v.length?v.reduce((p,x)=>p+x,0)/v.length:null};
  const w=D.wind.filter(v=>v!=null),ws=avg(D.ws),wc=avg(D.wc),one=(v,f)=>v==null?'–':f(v,t=>' · '+t);
  const F=[a&&a.end&&a.dawn?hm(a.end)+X.to+hm(a.dawn):'–',a?`${X.ph[a.phase[14]]} · ${a.ill} % ${X.ill}`:'–',a?hm(a.rise):'–',a?hm(a.set):'–',
-  w.length?`${Math.round(Math.min(...w))}–${Math.round(Math.max(...w))} km/h${ws==null?'':' · '+card(ws,wc)}`:'–',D.gustMax+' km/h',
+  w.length?`${Math.round(Math.min(...w))}–${Math.round(Math.max(...w))} km/h${ws==null?'':' '+card(ws,wc)}`:'–',D.gustMax+' km/h',
   one(med(D.see),seeTx),one(med(D.trans),trTx),
   D.mm<.1?X.dry:D.mm.toLocaleString(X.loc,{maximumFractionDigits:1})+' mm'].map((v,i)=>[X.f[i],v]);
  F.push(['Bortle',P===VLC?'9':X.lpV]);
@@ -149,12 +149,12 @@ const cell=([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
 const ARC=[_,'<0,5″','0,5–0,75″','0,75–1″','1–1,25″','1,25–1,5″','1,5–2″','2–2,5″','>2,5″'],EXT=[_,'<0,3','0,3–0,4','0,4–0,5','0,5–0,6','0,6–0,7','0,7–0,85','0,85–1','>1'];
 const q4=v=>X.q4[Math.min(3,(Math.round(v)-1)>>1)];
 const seeTx=(v,sub)=>v==null?'–':q4(v)+sub(ARC[Math.round(v)]),trTx=(v,sub)=>v==null?'–':q4(v)+sub(EXT[Math.round(v)]+' mag');
-const card=(s,c)=>X.card[Math.round(Math.atan2(s,c)*4/Math.PI+8)%8];
+const card=(s,c)=>'↓↙←↖↑↗→↘'[Math.round(Math.atan2(s,c)*4/Math.PI+8)%8];
 const dir=i=>D.ws[i]==null?'':card(D.ws[i],D.wc[i]);
 function pick(){const i=sel,f=(v,u)=>v==null?'–':Math.round(v)+u,q=D.temp[i]!=null&&D.dew[i]!=null?D.temp[i]-D.dew[i]:null;
  $('hour').value=i;$('hour').setAttribute('aria-valuetext',H[i]);$('hh').innerHTML=`<b>${H[i]}</b>`;$('hs').textContent=H[i];
  const m=S?S.moon[i]:null,sub=t=>`<small>${t}</small>`;
- $('now').innerHTML=[[X.d[0],f(D.med[i],' %')],[X.d[1],m==null?'–':(m<0?X.hid:Math.round(m)+'°')+sub(`${X.ph[S.phase[i]]} · ${S.ill}\u00a0%`)],[X.d[3],f(D.temp[i],' °C')],[X.d[4],f(D.wind[i],' km/h')+(dir(i)?sub(dir(i)):'')],[X.d[5],q==null?'–':q<2?X.r[0]:q<4?X.r[1]:X.r[2]]].map(cell).join('');
+ $('now').innerHTML=[[X.d[0],f(D.med[i],' %')],[X.d[1],m==null?'–':(m<0?X.hid:Math.round(m)+'°')+sub(`${X.ph[S.phase[i]]} · ${S.ill}\u00a0%`)],[X.d[3],f(D.temp[i],' °C')],[X.d[4],f(D.wind[i],' km/h')+(D.wind[i]!=null&&dir(i)?' '+dir(i):'')],[X.d[5],q==null?'–':q<2?X.r[0]:q<4?X.r[1]:X.r[2]]].map(cell).join('');
  $('seet').textContent=H[i];$('seeing').innerHTML=[[X.d[2],seeTx(D.see[i],sub)],[X.tr,trTx(D.trans[i],sub)]].map(cell).join('');
  document.querySelectorAll('.src').forEach((e,r)=>{const R=rows(),v=R[r][1][i];e.querySelectorAll('span')[1].textContent=v==null?X.nd:R[r][0]==='AE'?X.sk[skx(D.ae[i])]:Math.round(v)+' %';e.querySelectorAll('i').forEach((c,j)=>c.classList.toggle('on',j===i))})}
 function nowSel(){const p=madrid(new Date()),m=(+p.hour*60+ +p.minute-1080+1440)%1440;return day===tonight()&&m<=780?Math.round(m/30):null}
