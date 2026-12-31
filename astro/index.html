@@ -123,9 +123,9 @@ function render(){const a=S,med1=H.map((_,i)=>med(D.src.map(r=>r[1][i])));D.med=
  $('ae').hidden=!D.ae;const R=rows();$('srcs').innerHTML=R.map(([,v],r)=>`<div class="src"><div><span></span><span></span></div><div class="c">${v.map(c=>`<i style="background:${c==null?'repeating-linear-gradient(45deg,#1d4a55 0 3px,transparent 3px 7px)':`color-mix(in srgb,var(--cloud) ${+c}%,#0f4654)`}"></i>`).join('')}</div></div>`).join('');
  R.forEach(([m],r)=>$('srcs').children[r].querySelector('span').textContent=m==='AE'?`AEMET · ${live.a.municipi}`:m==='7T'?X.m3:typeof m==='number'?X.mod[m]:m);
  const avg=v=>{v=v.filter(x=>x!=null);return v.length?v.reduce((p,x)=>p+x,0)/v.length:null};
- const w=D.wind.filter(v=>v!=null),ws=avg(D.ws),wc=avg(D.wc),one=(v,f)=>v==null?'–':f(v,t=>' · '+t);
+ const w=D.wind.filter(v=>v!=null),one=(v,f)=>v==null?'–':f(v,t=>' · '+t);
  const F=[a&&a.end&&a.dawn?hm(a.end)+X.to+hm(a.dawn):'–',a?`${X.ph[a.phase[14]]} · ${a.ill} % ${X.ill}`:'–',a?hm(a.rise):'–',a?hm(a.set):'–',
-  w.length?`${Math.round(Math.min(...w))}–${Math.round(Math.max(...w))} km/h${ws==null?'':' '+card(ws,wc)}`:'–',D.gustMax+' km/h',
+  w.length?`${Math.round(Math.min(...w))}–${Math.round(Math.max(...w))} km/h<br>${[0,6,12,18,26].filter(i=>D.ws[i]!=null).map(i=>H[i].slice(0,2)+'\u00a0h\u00a0'+dir(i)).join(' · ')}`:'–',D.gustMax+' km/h',
   one(med(D.see),seeTx),one(med(D.trans),trTx),
   D.mm<.1?X.dry:D.mm.toLocaleString(X.loc,{maximumFractionDigits:1})+' mm'].map((v,i)=>[X.f[i],v]);
  F.push(['Bortle',P===VLC?'9':X.lpV]);
