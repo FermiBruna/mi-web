@@ -18,10 +18,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const guardat = await cau.match(memoria);
   if (guardat) return guardat;
   try {
-    const senyal = { signal: AbortSignal.timeout(6000) };
+    const senyal = { signal: AbortSignal.timeout(14000) };
     const a = await (await fetch(`${BASE}/prediccion/especifica/municipio/horaria/${m[1]}`, { headers: { api_key: env.AEMET_API_KEY.trim(), accept: 'application/json' }, ...senyal })).json();
     if (a.estado !== 200 || !String(a.datos).startsWith('https://opendata.aemet.es/')) return no('aemet-' + a.estado);
-    const d = JSON.parse(new TextDecoder().decode(await (await fetch(a.datos, { signal: AbortSignal.timeout(6000) })).arrayBuffer()));
+    const d = JSON.parse(new TextDecoder().decode(await (await fetch(a.datos, { signal: AbortSignal.timeout(12000) })).arrayBuffer()));
     const hores = {};
     for (const dia of d[0].prediccion.dia) for (const e of dia.estadoCielo) if (e.value && /^\d{1,2}$/.test(e.periodo)) hores[dia.fecha.slice(0, 10) + 'T' + e.periodo.padStart(2, '0') + ':00'] = parseInt(e.value, 10);
     const r = resp({ disponible: true, municipi: m[0], hores }, 'public, max-age=1800');

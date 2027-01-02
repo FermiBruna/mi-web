@@ -92,13 +92,16 @@ function sky(d){const A=window.Astronomy;if(!A)return null;const o=new A.Observe
 let D=null,S=null,day=tonight(),sel=0,live=null;
 const MODELS=['ecmwf_ifs025','icon_seamless','meteofrance_seamless','gfs_seamless'];
 const SEE=[_,'<0,5″','0,5–0,75″','0,75–1″','1–1,25″','1,25–1,5″','1,5–2″','2–2,5″','>2,5″'],CC=[_,3,13,25,38,50,63,75,88,97];
-const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(15000)});if(!r.ok)throw Error(r.status);return r.json()};
+const get=async(u,ms=15000)=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(ms)});if(!r.ok)throw Error(r.status);return r.json()};
 async function load(p){const V='cloud_cover,temperature_2m,dew_point_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation';
  const rs=await Promise.allSettled([...MODELS.map(m=>get(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=${V}&models=${m}&timezone=${encodeURIComponent(p.tz)}&past_days=1&forecast_days=5`)),
- get(`/api/turbulencia?lat=${p.lat}&lon=${p.lon}`),get(`/api/aemet?lat=${p.lat}&lon=${p.lon}`)]);
+ get(`/api/turbulencia?lat=${p.lat}&lon=${p.lon}`)]);
  const m=[];rs.slice(0,4).forEach((r,i)=>{if(r.status==='fulfilled'&&r.value.hourly)m.push([i,r.value.hourly])});
  if(!m.length)throw Error('sin datos');
- const s=rs[4].status==='fulfilled'?rs[4].value:null;const a=rs[5].status==='fulfilled'&&rs[5].value.disponible?rs[5].value:null;return{at:Date.now(),m,s,a}}
+ const s=rs[4].status==='fulfilled'?rs[4].value:null;return{at:Date.now(),m,s,a:null}}
+// AEMET va a banda: si tarda o no contesta, la pàgina ja està oberta amb les altres fonts
+const keep=()=>{if(P===VLC)try{localStorage.setItem('astro2',JSON.stringify(live))}catch{}};
+function aemet(w,p){get(`/api/aemet?lat=${p.lat}&lon=${p.lon}`,3e4).then(a=>{if(live!==w||!a.disponible)return;w.a=a;keep();show(day);stat()}).catch(()=>{})}
 function build(d){const sl=hours(d),col=k=>live.m.map(([,h])=>sl.map(t=>{const i=h.time.indexOf(t);return i<0?null:h[k]?.[i]??null}));
  const mid=k=>{const c=col(k);return sl.map((_,i)=>med(c.map(r=>r[i])))};
  const cl=col('cloud_cover'),src=live.m.map((m,i)=>[m[0],cl[i]]).filter(r=>r[1].some(v=>v!=null));let see=Array(14).fill(null),trans=Array(14).fill(null);
@@ -202,7 +205,7 @@ async function go(p=P){if(inClaude){show(SNAP.day);stat();return}
  const me=++turn,same=p===P;$('ref').hidden=false;$('ref').disabled=true;$('ref').textContent=X.ing;let bad=false,nw=null;
  try{nw=await load(p)}catch{bad=true}
  if(me!==turn)return;
- if(nw){live=nw;P=p;if(p===VLC)try{localStorage.setItem('astro2',JSON.stringify(nw))}catch{}}
+ if(nw){if(same&&live)nw.a=live.a;live=nw;P=p;keep();aemet(nw,p)}
  else if(!live)try{live=JSON.parse(localStorage.getItem('astro2'))}catch{}
  if(!same||day<tonight())day=tonight();words();
  if(live){show(day,!same||!opened);opened=true}else{$('ver').className='';$('ver').textContent=X.v0;$('why').textContent=''}
