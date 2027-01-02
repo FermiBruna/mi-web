@@ -7,6 +7,7 @@
 const VALORS_INICIALS = {
   fermibruna_fotografia_visites: 723, // valors de Netlify el 6-11-2026; es revisen el dia del canvi de domini
   fermibruna_fotografia_magrades: 10,
+  fermibruna_fotografia_astro: 0, // Nit astro, des del 2-1-2027
 };
 
 const respon = (cos, status = 200) =>
