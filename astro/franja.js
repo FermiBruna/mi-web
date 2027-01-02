@@ -16,6 +16,7 @@ const utc=s=>{const g=Date.parse(s+'Z');return g-(Date.parse(iso(g)+'Z')-g)};
 const sun=t=>{const r=Math.PI/180,n=t/864e5-10957.5,g=(357.528+.9856003*n)*r,q=280.46+.9856474*n,l=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,
  dec=Math.asin(Math.sin(e)*Math.sin(l)),ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),ha=(280.46062+360.98564737*n+LON)*r-ra;return Math.asin(Math.sin(LAT*r)*Math.sin(dec)+Math.cos(LAT*r)*Math.cos(dec)*Math.cos(ha))/r};
 const get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject());
+if([18,19].includes(+iso(Date.now()).slice(11,13)))fetch('/api/encerts').catch(()=>{}); // guarda la previsió de la nit
 (async()=>{const now=iso(Date.now()),add=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*864e5).toISOString().slice(0,10),day=add(now.slice(0,10),+now.slice(11,13)<7?-1:0);
  const sl=H.map((x,i)=>`${i<6?day:add(day,1)}T${String(x).padStart(2,'0')}:00`);
  const rs=await Promise.allSettled([...['ecmwf_ifs025','icon_seamless','meteofrance_seamless','gfs_seamless'].map(m=>get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=cloud_cover&models=${m}&timezone=Europe%2FMadrid&past_days=1&forecast_days=3`)),get(`/api/turbulencia?lat=${LAT}&lon=${LON}`)]);

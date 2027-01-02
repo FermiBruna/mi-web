@@ -13,7 +13,7 @@ button[aria-pressed=true]{background:#ff6a5c;color:#22090a}button:disabled{opaci
 </style></head><body><main>
 <h1>Com està el cel?</h1><p id="nit"></p>
 <div id="porta" hidden><p>Entra una vegada amb GitHub i este mòbil et recordarà sis mesos.</p><button id="entrar">Entrar amb GitHub</button></div>
-<div id="vot" hidden>
+<div id="vot" hidden><p>No cal apuntar-ho cada dia: el satèl·lit ja ho mira. Si hi eres i ho has vist, apunta-ho, i val el teu.</p><p id="sat" style="font-weight:700;color:#eef5f3" hidden></p>
 <h2>Fins a mitjanit</h2><div class="b" data-p="0"></div>
 <h2>De matinada</h2><div class="b" data-p="1"></div><p id="tard" style="margin-top:8px" hidden>S’obri a la 1:00.</p></div>
 <p id="msg" role="status"></p><p style="margin-top:28px"><a href="/astro/">Veure Nit astro</a></p>
@@ -26,6 +26,7 @@ const T=['Ras','A mitges','Tapat'];
 function pinta(){$('porta').hidden=!!clau;$('vot').hidden=!clau||!E;if(!clau||!E)return;
  const a=new Date(E.dia+'T12:00Z'),b=new Date(+a+864e5),f=(d,o)=>d.toLocaleDateString('ca-ES',{timeZone:'UTC',...o});
  $('nit').textContent=`Nit del ${f(a,{day:'numeric'})} al ${f(b,{day:'numeric',month:'long'})}, a València`;$('tard').hidden=E.segona;
+ const s=E.sat||[];$('sat').hidden=s.every(x=>x==null);$('sat').textContent='El satèl·lit diu: '+['fins a mitjanit, ','de matinada, '].map((t,i)=>s[i]==null?'':t+T[s[i]].toLowerCase()).filter(Boolean).join('; ')+'.';
  document.querySelectorAll('.b').forEach(e=>{const p=+e.dataset.p;e.innerHTML=T.map((t,i)=>`<button data-i="${i}" aria-pressed="${E.v[p]===i}" ${p&&!E.segona?'disabled':''}>${t}</button>`).join('')})}
 document.querySelectorAll('.b').forEach(e=>e.addEventListener('click',async x=>{const b=x.target.closest('button');if(!b)return;const p=+e.dataset.p,i=+b.dataset.i,v=[...E.v];v[p]=v[p]===i?null:i;$('msg').textContent='Guardant…';
  try{E=await api({dia:E.dia,v});$('msg').textContent='Guardat'}catch(r){$('msg').textContent=r.message}pinta()}));

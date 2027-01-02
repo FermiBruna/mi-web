@@ -1,5 +1,6 @@
-// «Qui ho ha fet millor a València»: compara la previsió de les 18:00 amb el cel que ha vist Fermí.
-// Guarda a Workers KV (enllaç COMPTADORS): "encerts:prev" (previsions) i "encerts:vist" (cel real).
+// «Qui ho ha fet millor a València»: compara la previsió de les 18:00 amb el cel que hi ha hagut de veritat.
+// El cel real el mira el satèl·lit (màscara de núvols d'EUMETSAT); si Fermí l'apunta, mana el que ha vist ell.
+// Guarda a Workers KV (enllaç COMPTADORS): "encerts:prev" (previsions), "encerts:sat" (satèl·lit) i "encerts:vist" (Fermí).
 //   GET  /api/encerts                 -> resultats; entre les 18:00 i les 19:59 també guarda la previsió de la nit
 //   GET  /api/encerts?meu=1           -> (amb sessió) nit que es pot apuntar i què hi ha apuntat
 //   POST /api/encerts {token}         -> {session} (compte de GitHub de Fermí; dura 180 dies i només serveix per a apuntar)
@@ -58,6 +59,34 @@ async function captura(ctx, ara) {
   await kv.put('encerts:prev', JSON.stringify(tot));
 }
 
+// Satèl·lit: cada mitja hora, hi ha núvol damunt de València? Torna el % de temps amb núvols [18:00-0:30, 1:00-7:00].
+// La capa torna un color: blanc és núvol, verd terra sense núvols i blau mar sense núvols.
+export const nuvol = p => { const [r, g, b] = [p.RED_BAND, p.GREEN_BAND, p.BLUE_BAND]; return r > 200 && g > 200 && b > 200 ? 100 : r < 60 && (g > 100 || b > 100) ? 0 : null; };
+async function satelit(dia) {
+  const t0 = aUtc(dia + 'T18:00'), v = Array(27).fill(null), x = .5; let k = 0;
+  const un = async () => { while (k < 27) { const i = k++; try {
+    const t = new Date(t0 + i * 18e5).toISOString().slice(0, 19) + 'Z';
+    const r = await fetch(`https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetFeatureInfo&layers=msg_fes:clm&query_layers=msg_fes:clm&styles=&crs=EPSG:4326&bbox=${LAT - x},${LON - x},${LAT + x},${LON + x}&width=101&height=101&i=50&j=50&info_format=application/json&time=${t}`, { signal: AbortSignal.timeout(6000) });
+    v[i] = nuvol((await r.json()).features[0].properties);
+  } catch {} } };
+  await Promise.all([1, 2, 3, 4, 5, 6].map(un));
+  return [v.slice(0, 14), v.slice(14)].map(p => { const b = p.filter(x => x != null); return b.length >= 10 ? Math.round(b.reduce((a, c) => a + c, 0) / b.length) : null; });
+}
+// Una nit per visita, quan ja ha acabat (a partir de les 8:00). Si falla, es torna a provar al cap de 10 minuts.
+async function mira(ctx, ara) {
+  const kv = ctx.env.COMPTADORS, [prev, sat] = await Promise.all(['encerts:prev', 'encerts:sat'].map(k => kv.get(k, { type: 'json' })));
+  const fi = madrid(new Date(+ara - 8 * 36e5)).dia, dia = Object.keys(prev || {}).sort().reverse().find(d => d < fi && !sat?.[d]);
+  if (!dia || await kv.get('encerts:mirant')) return;
+  await kv.put('encerts:mirant', dia, { expirationTtl: 600 });
+  const v = await satelit(dia);
+  if (v.every(x => x == null)) return;
+  await kv.put('encerts:sat', JSON.stringify({ ...sat, [dia]: v }));
+  await kv.delete('encerts:mirant');
+}
+const nivell = m => m == null ? null : m <= 30 ? 0 : m <= 70 ? 1 : 2;
+// El cel de veritat de cada nit: el que ha apuntat Fermí i, si no ha apuntat res, el que ha vist el satèl·lit.
+export const veritat = (vist, sat) => Object.fromEntries([...new Set([...Object.keys(vist), ...Object.keys(sat)])].map(d => [d, [0, 1].map(i => vist[d]?.[i] ?? nivell(sat[d]?.[i]))]));
+
 // Mitjana de cada part de la nit (18-0 h i 1-7 h): fins a 30 % ras, fins a 70 % a mitges, més és tapat.
 // Encertar val 100, fallar per un nivell 50, i dir ras quan estava tapat (o al revés) 0.
 export function resultats(prev, vist) {
@@ -69,8 +98,8 @@ export function resultats(prev, vist) {
     for (const f of FONTS) if (p[f]) [p[f].slice(0, 7), p[f].slice(7)].forEach((part, i) => {
       const bons = part.filter(x => x != null);
       if (v[i] == null || !bons.length) return;
-      const mitjana = bons.reduce((a, b) => a + b, 0) / bons.length, nivell = mitjana <= 30 ? 0 : mitjana <= 70 ? 1 : 2;
-      const s = suma[f] ||= [0, 0]; s[0] += 100 - 50 * Math.abs(nivell - v[i]); s[1]++;
+      const n = nivell(bons.reduce((a, b) => a + b, 0) / bons.length);
+      const s = suma[f] ||= [0, 0]; s[0] += 100 - 50 * Math.abs(n - v[i]); s[1]++;
     });
   }
   return { nits, fonts: Object.entries(suma).map(([f, [s, n]]) => [f, Math.round(s / n)]).sort((a, b) => b[1] - a[1]) };
@@ -83,12 +112,13 @@ export async function onRequestGet(ctx) {
   if (!kv) return json({ disponible: false });
   if (new URL(ctx.request.url).searchParams.has('meu')) {
     if (!(await sessio(ctx))) return json({ error: 'Cal entrar amb GitHub.' }, 401);
-    const n = nitOberta(ara), v = (await kv.get('encerts:vist', { type: 'json' })) || {};
-    return json({ ...n, v: v[n.dia] || [null, null] });
+    const n = nitOberta(ara), [v, s] = await Promise.all(['encerts:vist', 'encerts:sat'].map(k => kv.get(k, { type: 'json' })));
+    return json({ ...n, v: v?.[n.dia] || [null, null], sat: (s?.[n.dia] || [null, null]).map(nivell) });
   }
-  ctx.waitUntil(captura(ctx, ara).catch(e => console.error('encerts', e)));
-  const [prev, vist] = await Promise.all(['encerts:prev', 'encerts:vist'].map(k => kv.get(k, { type: 'json' })));
-  return json({ disponible: true, ...resultats(prev || {}, vist || {}) });
+  const h = madrid(ara).hora;
+  ctx.waitUntil((h === 18 || h === 19 ? captura(ctx, ara) : mira(ctx, ara)).catch(e => console.error('encerts', e)));
+  const [prev, vist, sat] = await Promise.all(['encerts:prev', 'encerts:vist', 'encerts:sat'].map(k => kv.get(k, { type: 'json' })));
+  return json({ disponible: true, ...resultats(prev || {}, veritat(vist || {}, sat || {})) });
 }
 
 export async function onRequestPost(ctx) {
@@ -109,5 +139,6 @@ export async function onRequestPost(ctx) {
   const tot = (await kv.get('encerts:vist', { type: 'json' })) || {};
   tot[n.dia] = v;
   await kv.put('encerts:vist', JSON.stringify(tot));
-  return json({ ...n, v });
+  const s = (await kv.get('encerts:sat', { type: 'json' }))?.[n.dia] || [null, null];
+  return json({ ...n, v, sat: s.map(nivell) });
 }
